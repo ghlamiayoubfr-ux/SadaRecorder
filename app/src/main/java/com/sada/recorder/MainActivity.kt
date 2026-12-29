@@ -54,9 +54,7 @@ class MainActivity : ComponentActivity() {
         PermissionSnapshot(
             hasMic = false,
             hasNotifications = false,
-            hasPhoneState = false,
-            ignoresBatteryOptimization = false,
-            hasAccessibility = false
+            ignoresBatteryOptimization = false
         )
     )
 
@@ -204,11 +202,6 @@ class MainActivity : ComponentActivity() {
                                         startActivity(PermissionHelper.requestIgnoreBatteryIntent(this@MainActivity))
                                     }.onFailure {
                                         runCatching { startActivity(PermissionHelper.appDetailsIntent(this@MainActivity)) }
-                                    }
-                                },
-                                onOpenAccessibility = {
-                                    runCatching {
-                                        startActivity(PermissionHelper.accessibilitySettingsIntent())
                                     }
                                 }
                             )

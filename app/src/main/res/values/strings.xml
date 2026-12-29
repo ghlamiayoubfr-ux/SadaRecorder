@@ -3,6 +3,4 @@
     <string name="shortcut_toggle_label">بدء/إيقاف التسجيل</string>
     <string name="shortcut_toggle_short">تسجيل فوري</string>
     <string name="tile_label">تسجيل صدى</string>
-    <string name="accessibility_service_label">صدى - اختصار زر خفض الصوت</string>
-    <string name="accessibility_service_description">يسمح لصدى بكشف الضغط المزدوج على زر خفض الصوت لبدء وإيقاف التسجيل الصوتي السريع فقط، دون قراءة أي محتوى من الشاشة.</string>
 </resources>

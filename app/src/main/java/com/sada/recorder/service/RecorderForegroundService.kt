@@ -14,7 +14,6 @@ import android.os.Build
 import android.os.IBinder
 import android.os.StatFs
 import android.os.SystemClock
-import android.telephony.TelephonyManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -26,7 +25,6 @@ import com.sada.recorder.data.RecorderPrefs
 import com.sada.recorder.data.RecorderStatus
 import com.sada.recorder.data.RecordingItem
 import com.sada.recorder.data.RecordingRepository
-import com.sada.recorder.data.TriggerMode
 import com.sada.recorder.state.RecorderStateHolder
 import com.sada.recorder.util.Haptics
 import com.sada.recorder.util.PermissionHelper
@@ -141,7 +139,6 @@ class RecorderForegroundService : Service() {
     private fun handleScreenToggle(action: String) {
         val settings = prefs.getCurrent()
         if (!settings.triggerEnabled) return
-        if (settings.triggerMode != TriggerMode.POWER_DOUBLE && settings.triggerMode != TriggerMode.BOTH) return
 
         // Never mistake proximity sensor screen toggles during a phone call for power button presses
         if (isCallActive()) return
@@ -361,18 +358,9 @@ class RecorderForegroundService : Service() {
     private fun isCallActive(): Boolean {
         val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         val audioMode = am?.mode ?: AudioManager.MODE_NORMAL
-        if (audioMode == AudioManager.MODE_IN_CALL ||
+        return audioMode == AudioManager.MODE_IN_CALL ||
             audioMode == AudioManager.MODE_IN_COMMUNICATION ||
             audioMode == AudioManager.MODE_RINGTONE
-        ) {
-            return true
-        }
-        return runCatching {
-            val tm = getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
-            @Suppress("DEPRECATION")
-            val state = tm?.callState ?: TelephonyManager.CALL_STATE_IDLE
-            state != TelephonyManager.CALL_STATE_IDLE
-        }.getOrDefault(false)
     }
 
     private fun hasEnoughStorage(dir: File, minBytes: Long = 25L * 1024 * 1024): Boolean {
@@ -433,11 +421,10 @@ class RecorderForegroundService : Service() {
         val stopSvcIntent = servicePendingIntent(12, ACTION_STOP_SERVICE)
 
         val settings = prefs.getCurrent()
-        val hint = when {
-            !settings.triggerEnabled -> "الاختصار متوقف مؤقتاً — اضغط لفتح التطبيق"
-            settings.triggerMode == TriggerMode.POWER_DOUBLE -> "اضغط زر التشغيل مرتين لبدء التسجيل"
-            settings.triggerMode == TriggerMode.VOLUME_DOWN_DOUBLE -> "اضغط خفض الصوت مرتين لبدء التسجيل"
-            else -> "زر التشغيل أو خفض الصوت مرتين للتسجيل"
+        val hint = if (!settings.triggerEnabled) {
+            "الاختصار متوقف مؤقتاً — اضغط لفتح التطبيق"
+        } else {
+            "اضغط زر التشغيل مرتين لبدء التسجيل"
         }
 
         return NotificationCompat.Builder(this, SadaApp.CHANNEL_STANDBY)

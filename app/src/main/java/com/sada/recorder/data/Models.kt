@@ -41,30 +41,9 @@ enum class AudioSourceOption(
     )
 }
 
-enum class TriggerMode(
-    val displayName: String,
-    val description: String
-) {
-    POWER_DOUBLE(
-        displayName = "زر التشغيل مرتين",
-        description = "يعمل حتى والشاشة مطفأة بدون قوائم سامسونج اليدوية"
-    ),
-    VOLUME_DOWN_DOUBLE(
-        displayName = "خفض الصوت مرتين",
-        description = "لا يضيء أو يقفل الشاشة (يتطلب تفعيل إمكانية الوصول مرة واحدة)"
-    ),
-    BOTH(
-        displayName = "الزرّان معاً",
-        description = "استخدم زر التشغيل أو زر خفض الصوت في أي وقت"
-    )
-}
-
 data class AppSettings(
     val triggerEnabled: Boolean = true,
-    val triggerMode: TriggerMode = TriggerMode.POWER_DOUBLE,
     val powerWindowMs: Long = 1200L,
-    val volumeWindowMs: Long = 550L,
-    val ignoreVolumeWhenMediaPlaying: Boolean = true,
     val debounceMs: Long = 1500L,
     val audioFormat: AudioFormatOption = AudioFormatOption.WAV_48K,
     val audioSource: AudioSourceOption = AudioSourceOption.UNPROCESSED,

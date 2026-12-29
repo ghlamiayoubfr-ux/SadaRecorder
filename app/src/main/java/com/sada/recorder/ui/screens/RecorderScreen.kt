@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.sp
 import com.sada.recorder.data.AppSettings
 import com.sada.recorder.data.LiveRecorderState
 import com.sada.recorder.data.RecorderStatus
-import com.sada.recorder.data.TriggerMode
 import com.sada.recorder.ui.components.LiveWaveform
 import com.sada.recorder.ui.theme.SadaColors
 import com.sada.recorder.util.Formatters
@@ -388,11 +387,7 @@ fun RecorderScreen(
                 .border(1.dp, SadaColors.Border, RoundedCornerShape(16.dp))
         ) {
             Text(
-                text = when (settings.triggerMode) {
-                    TriggerMode.POWER_DOUBLE -> "الاختصار السريع: اضغط زر التشغيل مرتين متتاليتين (خلال ${String.format(java.util.Locale.US, "%.1f", settings.powerWindowMs / 1000f)} ث) لبدء التسجيل أو حفظه — حتى والشاشة مغلقة."
-                    TriggerMode.VOLUME_DOWN_DOUBLE -> "الاختصار السريع: اضغط زر خفض الصوت مرتين متتاليتين لبدء أو إيقاف التسجيل دون لمس الشاشة."
-                    TriggerMode.BOTH -> "الاختصار السريع: اضغط زر التشغيل مرتين (أو خفض الصوت مرتين) لبدء التسجيل أو حفظه."
-                },
+                text = "الاختصار السريع: اضغط زر التشغيل مرتين متتاليتين (خلال ${String.format(java.util.Locale.US, "%.1f", settings.powerWindowMs / 1000f)} ث) لبدء التسجيل أو حفظه — حتى والشاشة مغلقة.",
                 color = SadaColors.TextSecondary,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center,

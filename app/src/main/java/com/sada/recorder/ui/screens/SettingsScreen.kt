@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.sp
 import com.sada.recorder.data.AppSettings
 import com.sada.recorder.data.AudioFormatOption
 import com.sada.recorder.data.AudioSourceOption
-import com.sada.recorder.data.TriggerMode
 import com.sada.recorder.ui.theme.SadaColors
 import com.sada.recorder.util.PermissionSnapshot
 import java.util.Locale
@@ -49,8 +48,7 @@ fun SettingsScreen(
     permissions: PermissionSnapshot,
     onUpdateSettings: ((AppSettings) -> AppSettings) -> Unit,
     onRequestRuntimePermissions: () -> Unit,
-    onRequestBatteryExemption: () -> Unit,
-    onOpenAccessibility: () -> Unit
+    onRequestBatteryExemption: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -67,53 +65,30 @@ fun SettingsScreen(
             fontWeight = FontWeight.Bold
         )
 
-        // Section 1: Shortcut trigger
-        SectionCard(title = "اختصار التسجيل السريع") {
+        // Section 1: Power button shortcut
+        SectionCard(title = "اختصار زر التشغيل مرتين") {
             SwitchRow(
                 title = "تفعيل الاختصار في الخلفية",
-                subtitle = "يُبقي خدمة المراقبة نشطة فور منح الأذونات",
+                subtitle = "يُبقي خدمة المراقبة نشطة فور منح الأذونات (يعمل حتى والشاشة مطفأة)",
                 checked = settings.triggerEnabled,
                 onCheckedChange = { enabled -> onUpdateSettings { it.copy(triggerEnabled = enabled) } }
             )
 
-            Spacer(Modifier.height(10.dp))
-
-            TriggerMode.entries.forEach { mode ->
-                val selected = settings.triggerMode == mode
-                OptionRow(
-                    title = mode.displayName,
-                    subtitle = mode.description,
-                    selected = selected,
-                    onClick = { onUpdateSettings { it.copy(triggerMode = mode) } }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "مهلة الضغط المزدوج: ${String.format(Locale.US, "%.1f", settings.powerWindowMs / 1000f)} ثانية",
+                color = SadaColors.TextPrimary,
+                fontSize = 13.sp
+            )
+            Slider(
+                value = settings.powerWindowMs.toFloat(),
+                onValueChange = { v -> onUpdateSettings { it.copy(powerWindowMs = v.toLong()) } },
+                valueRange = 600f..2200f,
+                colors = SliderDefaults.colors(
+                    thumbColor = SadaColors.AccentRed,
+                    activeTrackColor = SadaColors.AccentRed
                 )
-            }
-
-            if (settings.triggerMode == TriggerMode.POWER_DOUBLE || settings.triggerMode == TriggerMode.BOTH) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "مهلة الضغط المزدوج لزر التشغيل: ${String.format(Locale.US, "%.1f", settings.powerWindowMs / 1000f)} ثانية",
-                    color = SadaColors.TextPrimary,
-                    fontSize = 13.sp
-                )
-                Slider(
-                    value = settings.powerWindowMs.toFloat(),
-                    onValueChange = { v -> onUpdateSettings { it.copy(powerWindowMs = v.toLong()) } },
-                    valueRange = 600f..2200f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = SadaColors.AccentRed,
-                        activeTrackColor = SadaColors.AccentRed
-                    )
-                )
-            }
-
-            if (settings.triggerMode == TriggerMode.VOLUME_DOWN_DOUBLE || settings.triggerMode == TriggerMode.BOTH) {
-                SwitchRow(
-                    title = "حماية الصوت أثناء الوسائط",
-                    subtitle = "يتجاهل خفض الصوت مرتين عند تشغيل فيديو أو موسيقى",
-                    checked = settings.ignoreVolumeWhenMediaPlaying,
-                    onCheckedChange = { v -> onUpdateSettings { it.copy(ignoreVolumeWhenMediaPlaying = v) } }
-                )
-            }
+            )
 
             SwitchRow(
                 title = "الاهتزاز للتأكيد",
@@ -164,10 +139,10 @@ fun SettingsScreen(
         }
 
         // Section 3: Permissions dashboard
-        SectionCard(title = "حالة الأذونات والنظام") {
+        SectionCard(title = "حالة الأذونات والبطارية") {
             PermissionRow(
-                title = "الميكروفون والإشعارات والمكالمات",
-                granted = permissions.allCoreGranted && permissions.hasPhoneState,
+                title = "الميكروفون والإشعارات",
+                granted = permissions.allCoreGranted,
                 actionLabel = "منح الآن",
                 onClick = onRequestRuntimePermissions
             )
@@ -176,12 +151,6 @@ fun SettingsScreen(
                 granted = permissions.ignoresBatteryOptimization,
                 actionLabel = "استثناء بضغطة",
                 onClick = onRequestBatteryExemption
-            )
-            PermissionRow(
-                title = "إمكانية الوصول (اختياري لزر خفض الصوت)",
-                granted = permissions.hasAccessibility,
-                actionLabel = "فتح التفعيل",
-                onClick = onOpenAccessibility
             )
         }
 
